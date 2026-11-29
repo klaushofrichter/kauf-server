@@ -126,6 +126,8 @@ jobs:
 
   codeql:
     runs-on: ubuntu-latest
+    # GitHub's 6-hour default otherwise; 10 is the floor (longest recent run 1.5min, 2026-11-29)
+    timeout-minutes: 10
     permissions:
       contents: read
       security-events: write
