@@ -15,6 +15,8 @@ this file is where notes are written *before* a release, not an archive of them.
 
 ### Maintenance
 
+- CI: every job has a timeout (about 3× its longest recent run), so a hang stops instead of running for 6 hours.
+
 - CI: the dependency audit lets one advisory through until 2026-12-17:
   picomatch's ReDoS (GHSA-fc5q-39xc-vjpf), which has no fixed version yet and
   reaches only the test and build tools, not the running service.

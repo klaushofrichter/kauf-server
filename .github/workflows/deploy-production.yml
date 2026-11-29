@@ -11,6 +11,8 @@ permissions:
 jobs:
   deploy:
     runs-on: [self-hosted, k3s]
+    # GitHub's 6-hour default otherwise; 10 is the floor (longest recent run 1.0min, 2026-11-29)
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
