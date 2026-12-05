@@ -280,8 +280,9 @@ re-push that tag, replacing the released image in the registry underneath the
 running service — so a later pod restart would quietly bring up the `main`
 build (reporting version `dev`) while the release still claimed otherwise.
 
-Release notes are generated from `CHANGELOG.md`'s `## [Unreleased]` section
-(curate it before merging to `production` if you want specific notes
-published) plus the commits since the previous release. See
+Release notes start with the commit messages since the previous release
+(`scripts/release-notes.sh`), followed by `CHANGELOG.md`'s `## [Unreleased]`
+section (curate it before merging to `production` if you want specific notes
+published). See
 [CHANGELOG.md](CHANGELOG.md) and the
 [releases page](https://github.com/klaushofrichter/kauf-server/releases).

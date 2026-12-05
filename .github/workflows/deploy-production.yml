@@ -217,28 +217,28 @@ jobs:
             echo "$TAG already released — version not bumped, skipping."
             exit 0
           fi
-          # Notes: whatever was curated under Unreleased, then the commits
-          # since the previous release. Neither needs maintaining for a release
-          # to be readable.
-          : > /tmp/notes.md
+          # Notes: the commit messages since the previous release first
+          # (baseline requirement 8, scripts/release-notes.sh, with the compare
+          # link), then whatever was curated under Unreleased. Neither needs
+          # maintaining for a release to be readable.
+          # The newest release is the previous one: this one isn't created yet.
+          PREV=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 \
+                   --json tagName -q '.[0].tagName' 2>/dev/null || true)
+          # A previous tag missing from the checkout would fail the git log;
+          # fall back to listing every commit rather than lose the release.
+          if [ -n "$PREV" ] && ! git rev-parse -q --verify "refs/tags/$PREV" >/dev/null; then
+            echo "::warning::previous release tag $PREV not found in the checkout; listing all commits"
+            PREV=""
+          fi
+          bash scripts/release-notes.sh "$PREV" "$TAG" > /tmp/notes.md
           awk '
             /^## \[Unreleased\]/ { grab = 1; next }
             grab && /^## \[/ { exit }
             grab { print }
           ' CHANGELOG.md | sed '/^[[:space:]]*$/d' > /tmp/curated.md
           if [ -s /tmp/curated.md ]; then
+            printf '\n## From the changelog\n\n' >> /tmp/notes.md
             cat /tmp/curated.md >> /tmp/notes.md
-            printf '\n' >> /tmp/notes.md
-          fi
-          PREV=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 \
-                   --json tagName -q '.[0].tagName' 2>/dev/null || true)
-          printf '### Changes\n\n' >> /tmp/notes.md
-          if [ -n "$PREV" ] && git rev-parse "$PREV" >/dev/null 2>&1; then
-            git log --no-merges --pretty='- %s' "${PREV}..HEAD" >> /tmp/notes.md
-            printf '\n**Full diff**: %s/compare/%s...%s\n' \
-              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$PREV" "$TAG" >> /tmp/notes.md
-          else
-            git log --no-merges --pretty='- %s' -20 >> /tmp/notes.md
           fi
           # Only what this deploy itself observed - no suite counts pulled from
           # another workflow's run, which would be evidence about a different
